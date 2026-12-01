@@ -24,7 +24,17 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
   ".webmanifest": "application/manifest+json",
+  ".avif": "image/avif",
+  ".woff2": "font/woff2",
 };
+
+/** Send apex lexmas.fun to the canonical www host. Other hosts stay put. */
+export function canonicalRedirect(host, url) {
+  const name = String(host || "").split(":")[0].toLowerCase();
+  if (name !== "lexmas.fun") return null;
+  const pathAndQuery = url && String(url).startsWith("/") ? url : `/${url || ""}`;
+  return `https://www.lexmas.fun${pathAndQuery}`;
+}
 
 function safeJoin(root, reqPath) {
   const decoded = decodeURIComponent((reqPath || "/").split("?")[0]);
@@ -45,6 +55,18 @@ function send(res, status, body, type) {
 }
 
 const server = http.createServer((req, res) => {
+  if (req.method === "GET" || req.method === "HEAD") {
+    const target = canonicalRedirect(req.headers.host, req.url || "/");
+    if (target) {
+      res.writeHead(301, {
+        Location: target,
+        "Cache-Control": "public, max-age=3600",
+      });
+      res.end();
+      return;
+    }
+  }
+
   if (req.method !== "GET" && req.method !== "HEAD") {
     return send(res, 405, "Method not allowed");
   }
@@ -84,6 +106,9 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`lexmas listening on ${HOST}:${PORT}`);
-});
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  server.listen(PORT, HOST, () => {
+    console.log(`lexmas listening on ${HOST}:${PORT}`);
+  });
+}

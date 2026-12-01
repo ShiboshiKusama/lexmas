@@ -104,7 +104,7 @@ export function armMusic() {
     audio = new Audio(order[0]);
     audio.id = "lexmas-music";
     audio.hidden = true;
-    audio.preload = "auto";
+    audio.preload = "none";
     audio.volume = 0.32;
     audio.setAttribute("aria-hidden", "true");
     audio.addEventListener("ended", nextTrack);

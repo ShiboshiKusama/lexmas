@@ -225,6 +225,7 @@ export const WHISPERS = [
 ];
 
 export const LINKS = {
+  discord: "https://discord.gg/H2jEBWBVUg",
   twitch: "https://www.twitch.tv/unfilteredalexis",
   kick: "https://kick.com/unfilteredalexis",
   tip: "https://streamelements.com/unfilteredalexis/tip",
