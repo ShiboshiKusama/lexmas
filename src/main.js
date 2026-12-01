@@ -533,6 +533,8 @@ function paintTotal(pop) {
   const { total, parts } = displayScore();
   const score = document.querySelector("#lp-total");
   score.textContent = String(total);
+  const mini = document.querySelector("#lp-mini");
+  if (mini) mini.textContent = String(total);
   if (pop && !reduce) {
     score.classList.remove("pop");
     void score.offsetWidth;
@@ -941,19 +943,28 @@ function watchSections() {
 
 function watchScore() {
   const tally = document.querySelector("#tally");
-  const sentinel = document.querySelector("#score-sentinel");
   const score = document.querySelector("#tally-score");
-  let tallyIn = false;
-  let sentinelIn = true;
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.target === tally) tallyIn = entry.isIntersecting;
-      if (entry.target === sentinel) sentinelIn = entry.isIntersecting;
-    }
-    score.classList.toggle("is-mini", tallyIn && !sentinelIn);
-  }, { rootMargin: "-64px 0px -20% 0px", threshold: 0 });
-  observer.observe(tally);
-  observer.observe(sentinel);
+  const mini = document.querySelector("#tally-mini");
+  let shown = false;
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const headerBottom = document.querySelector(".topbar").getBoundingClientRect().bottom;
+    const scoreBox = score.getBoundingClientRect();
+    const tallyBox = tally.getBoundingClientRect();
+    const tallyVisible = tallyBox.bottom > headerBottom + 32 && tallyBox.top < window.innerHeight - 24;
+    if (!tallyVisible) shown = false;
+    else if (!shown && scoreBox.bottom < headerBottom - 8) shown = true;
+    else if (shown && scoreBox.bottom > headerBottom + 80) shown = false;
+    if (mini.hidden === !shown) return;
+    mini.hidden = !shown;
+  };
+  window.addEventListener("scroll", () => {
+    if (frame) return;
+    frame = window.requestAnimationFrame(update);
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
 }
 
 function init() {
