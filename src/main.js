@@ -78,13 +78,15 @@ function displayScore() {
 }
 
 function floatBit(host, symbol) {
-  if (reduce || !host) return;
+  if (reduce || !host?.getBoundingClientRect) return;
+  const box = host.getBoundingClientRect();
   const bit = document.createElement("span");
   bit.className = "floater";
+  bit.setAttribute("aria-hidden", "true");
   bit.textContent = symbol;
-  bit.style.left = `${18 + Math.random() * 64}%`;
-  bit.style.top = `${28 + Math.random() * 36}%`;
-  host.append(bit);
+  bit.style.left = `${box.left + box.width * (0.18 + Math.random() * 0.64)}px`;
+  bit.style.top = `${box.top + box.height * (0.28 + Math.random() * 0.36)}px`;
+  document.body.append(bit);
   bit.addEventListener("animationend", () => bit.remove());
 }
 
@@ -97,14 +99,16 @@ function burst(host, symbols = ["♥", "✦"]) {
 
 function popAt(x, y, symbols = ["✦", "❄", "🎁"]) {
   if (reduce || !Number.isFinite(x)) return;
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     const bit = document.createElement("span");
     bit.className = "pop-bit";
+    bit.setAttribute("aria-hidden", "true");
     bit.textContent = symbols[i % symbols.length];
     bit.style.left = `${x}px`;
     bit.style.top = `${y}px`;
-    bit.style.setProperty("--dx", `${(Math.random() - 0.5) * 90}px`);
-    bit.style.setProperty("--dy", `${-30 - Math.random() * 70}px`);
+    bit.style.fontSize = `${0.8 + Math.random() * 0.75}rem`;
+    bit.style.setProperty("--dx", `${(Math.random() - 0.5) * 110}px`);
+    bit.style.setProperty("--dy", `${-24 - Math.random() * 86}px`);
     document.body.append(bit);
     bit.addEventListener("animationend", () => bit.remove());
   }
@@ -276,8 +280,6 @@ function renderCalendar() {
   const now = new Date();
   const grid = document.querySelector("#calendar");
   const strip = document.querySelector("#day-strip");
-  const loader = document.querySelector("#page-loader");
-  if (loader) loader.hidden = true;
   grid.classList.remove("is-loading");
   grid.removeAttribute("aria-busy");
   grid.replaceChildren();
@@ -589,7 +591,7 @@ function renderSubs() {
   document.querySelector("#top-sub-count").textContent = String(subs);
   document.querySelector("#top-sub-fill").style.width = `${pct}%`;
   const walker = document.querySelector("#thermo-walker");
-  if (walker) walker.style.left = `${pct}%`;
+  if (walker) walker.style.left = `clamp(16px, ${pct}%, calc(100% - 14px))`;
   document.querySelector("#top-subs").classList.remove("is-loading");
   const meter = document.querySelector("#sub-meter");
   meter.setAttribute("aria-valuenow", String(Math.min(subs, 150)));
@@ -893,7 +895,7 @@ function init() {
     if (hit.closest(".door, .chip, .stepper, #checkin, #portrait, #snow-toggle")) return;
     blip("tap");
   });
-  const lines = ["Fluffing the snow…", "Herding reindeer…", "Warming the cocoa…"];
+  const lines = ["Fluffing the snow…", "Warming the cocoa…", "Herding reindeer…"];
   let lineAt = 0;
   const lineNode = document.querySelector("#loader-line");
   const lineTimer = window.setInterval(() => {
@@ -903,15 +905,14 @@ function init() {
     }
     lineAt = (lineAt + 1) % lines.length;
     lineNode.textContent = lines[lineAt];
-  }, 1600);
+  }, 850);
   const footer = document.querySelector("#footer");
   const peek = document.querySelector("#peek");
   if (footer && peek && "IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.some((entry) => entry.isIntersecting);
-      peek.hidden = false;
       peek.classList.toggle("is-in", visible);
-    });
+    }, { threshold: 0.45 });
     observer.observe(footer);
   }
   if (!reduce && window.matchMedia("(pointer: fine)").matches) {
@@ -942,7 +943,18 @@ function init() {
     board.classList.remove("skeleton");
     board.textContent = "The Nice List will show here once it is posted.";
     document.querySelector("#top-subs").classList.remove("is-loading");
-  });
+  }).finally(hideLoader);
+}
+
+const loaderStarted = performance.now();
+
+function hideLoader() {
+  const loader = document.querySelector("#page-loader");
+  if (!loader || loader.hidden) return;
+  const wait = reduce ? 0 : Math.max(0, 2200 - (performance.now() - loaderStarted));
+  window.setTimeout(() => {
+    loader.hidden = true;
+  }, wait);
 }
 
 init();
