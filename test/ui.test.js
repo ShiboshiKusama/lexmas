@@ -17,6 +17,7 @@ test("platform links keep an official mark", () => {
   }
   assert.equal(platformFor("https://www.twitch.tv/subs/unfilteredalexis"), "twitch");
   assert.equal(platformFor("https://kick.com/unfilteredalexis"), "kick");
+  assert.equal(platformFor(LINKS.discord), "discord");
 });
 
 test("the page ships the mobile, SEO, and font cuts", () => {
@@ -31,7 +32,8 @@ test("the page ships the mobile, SEO, and font cuts", () => {
   assert.equal(html.includes("portrait.jpg"), false);
   assert.match(html, /data-platform="twitch"/);
   assert.match(html, /data-platform="kick"/);
-  assert.match(html, /data-platform="discord"/);
+  assert.match(html, /data-platform="discord" href="https:\/\/discord\.gg\/H2jEBWBVUg">Join the Discord/);
+  assert.match(html, /class="fine">The Discord invite is in Lex’s Twitch chat\. Type !discord\./);
   assert.match(html, /Join Lexmas/);
   assert.match(html, /See all 31 days/);
   assert.match(html, /Registration is free/);

@@ -669,7 +669,8 @@ section { margin: 1.7rem 0; scroll-margin-top: calc(var(--header-h) + 10px); }
 
 .steps h3 svg { width: 0.95em; height: 0.95em; flex: none; }
 .steps p { margin: 0.25rem 0 0.55rem; }
-.steps .btn { margin-top: 0.15rem; }
+.steps .btn { margin-top: 0.35rem; }
+.steps .fine { margin: 0.55rem 0 0; }
 
 .reg-label {
   display: block;
