@@ -9,22 +9,37 @@
       content="Lexmas 2026 with Unfiltered Alexis. A month of competitions, points, community subs, and prizes. December 1–31."
     />
     <meta name="theme-color" content="#fff6ee" />
+    <link rel="canonical" href="https://www.lexmas.fun/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:title" content="Lexmas 2026" />
     <meta
       property="og:description"
       content="The nice list, the competitions, and the 150-sub goal. December with Unfiltered Alexis."
     />
-    <meta property="og:image" content="https://lexmas.fun/cover.jpg" />
-    <meta property="og:url" content="https://lexmas.fun/" />
+    <meta property="og:image" content="https://www.lexmas.fun/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Lexmas 2026 cover. Alexis in a Santa hat with a white dog, gifts, snow, and lights."
+    />
+    <meta property="og:url" content="https://www.lexmas.fun/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,700;1,9..144,560&family=Great+Vibes&family=Nunito:wght@500;700;800&display=swap"
-      rel="stylesheet"
+    <meta name="twitter:title" content="Lexmas 2026" />
+    <meta
+      name="twitter:description"
+      content="The nice list, the competitions, and the 150-sub goal. December with Unfiltered Alexis."
     />
+    <meta name="twitter:image" content="https://www.lexmas.fun/og.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Lexmas 2026 cover. Alexis in a Santa hat with a white dog, gifts, snow, and lights."
+    />
+    <link rel="preload" href="/fonts/nunito-800-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -34,37 +49,60 @@
     <div id="snow" aria-hidden="true"></div>
     <a class="skip" href="#main">Skip to content</a>
     <header class="topbar">
-      <nav class="nav">
-        <a href="#today">Today</a>
-        <a href="#competitions">Comps</a>
-        <a href="#tally">Your LP</a>
-        <a href="#santa">Santa</a>
-        <a href="#subs">150 subs</a>
-        <a href="#nice">Nice List</a>
-        <a href="#prizes">Prizes</a>
-        <a href="#rules">Rules</a>
-        <a href="#join">Join</a>
-        <button class="nav-tool" id="theme-toggle" type="button" aria-pressed="false">Night</button>
-        <button class="nav-tool" id="snow-toggle" type="button" aria-pressed="true">Snow</button>
-        <button class="nav-tool" id="sound-toggle" type="button" aria-pressed="false">Music</button>
-      </nav>
-      <a class="top-subs is-loading" id="top-subs" href="#subs">
-        <span class="top-subs-label"><strong id="top-sub-count">0</strong> / 150</span>
-        <span class="top-sub-track" aria-hidden="true"><span id="top-sub-fill"></span><span class="thermo-walker" id="thermo-walker">🎁</span></span>
-      </a>
-      <aside class="today-sticky" id="today-sticky" aria-label="Today at a glance">
-        <a href="#today" id="sticky-door">Today’s door</a>
-        <a href="#competitions" id="sticky-when">Next deadline</a>
-        <a href="#tally" id="sticky-lp">0 LP</a>
-      </aside>
+      <div class="bar">
+        <a class="brand" href="#top">Lexmas</a>
+        <nav class="nav" aria-label="Sections">
+          <a href="#today">Today</a>
+          <a href="#competitions">Comps</a>
+          <a href="#tally">Your LP</a>
+          <a href="#nice">Nice List</a>
+          <a href="#prizes">Prizes</a>
+          <a href="#join">Join</a>
+        </nav>
+        <a class="top-subs is-loading" id="top-subs" href="#subs">
+          <span class="top-subs-label"><strong id="top-sub-count">0</strong> / 150</span>
+          <span class="top-sub-track" aria-hidden="true"><span id="top-sub-fill"></span><span class="thermo-walker" id="thermo-walker">🎁</span></span>
+        </a>
+        <details class="menu" id="settings">
+          <summary>
+            <span class="menu-ico" aria-hidden="true">⚙</span>
+            <span class="menu-label">Settings</span>
+          </summary>
+          <div class="menu-pop">
+            <button class="nav-tool" id="theme-toggle" type="button" aria-pressed="false">Night</button>
+            <button class="nav-tool" id="snow-toggle" type="button" aria-pressed="true">Snow</button>
+            <button class="nav-tool" id="sound-toggle" type="button" aria-pressed="false">Music</button>
+          </div>
+        </details>
+      </div>
     </header>
     <main id="main">
       <p id="announce" class="announce" hidden></p>
       <section class="hero" id="top">
-        <button class="cover" id="portrait" type="button" aria-label="Tap the Lexmas cover for a note">
-          <img src="/cover.jpg" alt="Lexmas 2026 cover. Alexis in a Santa hat with a white dog, gifts, snow, and lights." width="1600" height="1112" />
+        <button class="cover" id="portrait" type="button">
+          <picture>
+            <source
+              type="image/avif"
+              srcset="/cover-800.avif 800w, /cover-1600.avif 1600w"
+              sizes="(max-width: 859px) 100vw, 640px"
+            />
+            <source
+              type="image/webp"
+              srcset="/cover-800.webp 800w, /cover-1600.webp 1600w"
+              sizes="(max-width: 859px) 100vw, 640px"
+            />
+            <img
+              src="/cover-800.jpg"
+              srcset="/cover-800.jpg 800w, /cover-1600.jpg 1600w"
+              sizes="(max-width: 859px) 100vw, 640px"
+              alt="Lexmas 2026 cover. Alexis in a Santa hat with a white dog, gifts, snow, and lights."
+              width="1600"
+              height="1112"
+              fetchpriority="high"
+            />
+          </picture>
+          <span class="whisper" id="whisper" aria-live="polite">Tap the cover.</span>
         </button>
-        <p class="whisper" id="whisper" aria-live="polite">Tap the cover.</p>
         <div class="hero-copy">
           <p class="kicker">Unfiltered Alexis</p>
           <h1><span class="script">welcome to</span> Lexmas</h1>
@@ -73,29 +111,63 @@
           </p>
           <div class="count" id="countdown" aria-live="polite">Loading the clock…</div>
           <div class="cta">
-            <a class="btn btn-berry" href="https://www.twitch.tv/unfilteredalexis">Watch on Twitch</a>
-            <a class="btn btn-gold" href="#join">Join Lexmas</a>
-            <a class="btn btn-ghost" href="https://kick.com/unfilteredalexis">Kick</a>
+            <a class="btn btn-berry" href="#join">Join Lexmas</a>
+            <a class="btn btn-ghost" data-platform="twitch" href="https://www.twitch.tv/unfilteredalexis">Watch on Twitch</a>
           </div>
         </div>
       </section>
-      <p id="habit-banner" class="habit-banner" hidden></p>
-      <article id="mission" class="card mission" hidden></article>
 
       <section id="today">
         <div class="section-head">
           <h2>Today’s door</h2>
           <p>Thirty-one days. Open doors tell you what is actually happening. Shut doors stay shut.</p>
         </div>
-        <p class="streak" id="streak"></p>
         <article class="card today-card" id="today-card"></article>
-        <div class="day-strip" id="day-strip" aria-label="Days"></div>
-        <p class="loader" id="page-loader"><span class="snowman" aria-hidden="true"></span><span id="loader-line">Fluffing the snow…</span></p>
-        <div class="cal-scroll">
+        <div class="week-row" id="week-row" aria-label="This week"></div>
+        <button class="btn btn-ghost cal-toggle" id="show-all-days" type="button" aria-expanded="false" aria-controls="cal-full">
+          See all 31 days
+        </button>
+        <div class="cal-full" id="cal-full">
           <div class="cal is-loading" id="calendar" aria-busy="true">
             <span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span>
-            <span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span>
           </div>
+        </div>
+      </section>
+
+      <section id="join">
+        <div class="card join-card">
+          <div class="section-head">
+            <h2>Register</h2>
+            <p class="join-lead">Registration is free.</p>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="step-index" aria-hidden="true">1</span>
+              <div>
+                <h3 data-platform="discord">Join the Discord</h3>
+                <p>The Discord invite is in Lex’s Twitch chat. Type !discord.</p>
+                <a class="btn btn-ghost" data-platform="twitch" href="https://www.twitch.tv/unfilteredalexis">Twitch</a>
+              </div>
+            </li>
+            <li>
+              <span class="step-index" aria-hidden="true">2</span>
+              <div>
+                <h3>Post in #registration</h3>
+                <p>Post this in the Discord registration channel.</p>
+                <label class="reg-label" for="reg-name">Twitch username</label>
+                <input id="reg-name" name="twitch" autocomplete="nickname" maxlength="40" placeholder="your name" />
+                <pre class="reg" id="reg-preview">Twitch username:</pre>
+                <button class="btn btn-gold" id="copy-reg" type="button">Copy the format</button>
+              </div>
+            </li>
+            <li>
+              <span class="step-index" aria-hidden="true">3</span>
+              <div>
+                <h3>Get the role and +5 LP</h3>
+                <p>A mod confirms it and you get the Lexmas 2026 role. 5 LP, once.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -113,28 +185,28 @@
           <p>Add up what you think you have earned. It saves on this phone only. The number the mods write down is the one that counts.</p>
         </div>
         <div class="card tally-card">
-          <div class="tally-score">
-            <p class="score-kicker">Estimated LP</p>
-            <p class="score" id="lp-total">0</p>
+          <div id="score-sentinel" class="score-sentinel"></div>
+          <div class="tally-score" id="tally-score">
+            <div class="score-main">
+              <p class="score-kicker">Estimated LP</p>
+              <p class="score" id="lp-total">0</p>
+            </div>
             <p class="parts" id="lp-parts">Check what you have done. This stays on this phone.</p>
             <p class="pace" id="pace"></p>
             <div class="tier-track" id="tier-track" aria-hidden="true"><span id="tier-fill"></span></div>
             <ol class="tier-names" id="tier-names"></ol>
-            <button class="btn btn-gold" id="checkin" type="button">Claim today’s +2</button>
+            <div class="score-actions">
+              <button class="btn btn-gold" id="checkin" type="button">Claim today’s +2</button>
+              <button class="btn btn-ghost" id="copy-share" type="button">Copy summary</button>
+            </div>
             <p class="fine" id="checkin-note">This +2 stays on this phone. Mods do not add it.</p>
           </div>
-          <article class="share-card" id="share-card">
-            <p class="kicker">My Lexmas estimate</p>
-            <p class="share-total" id="share-total">0 LP</p>
-            <p id="share-line">Screenshot this, or copy a one-line summary.</p>
-            <button class="btn btn-ghost" id="copy-share" type="button">Copy summary</button>
-          </article>
           <div id="tally-groups" class="skel-rows" aria-busy="true">
             <span class="skel"></span>
             <span class="skel"></span>
             <span class="skel"></span>
           </div>
-          <button class="btn btn-ghost" id="reset-tally" type="button">Clear this phone’s estimate</button>
+          <button class="btn btn-ghost danger" id="reset-tally" type="button">Clear this phone’s estimate</button>
         </div>
       </section>
 
@@ -156,15 +228,15 @@
         </div>
         <div class="card">
           <p class="sub-readout"><strong id="sub-count">0</strong> <span>/ 150 subs</span></p>
-          <div class="meter-wrap">
+          <div class="timeline">
             <div class="meter" id="sub-meter" role="meter" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" aria-label="Community subs out of 150">
               <span id="sub-fill"></span>
             </div>
-            <div class="meter-marks" id="meter-marks"></div>
+            <div class="mile-marks" id="mile-marks"></div>
           </div>
           <p class="sub-cheer" id="sub-cheer" hidden></p>
-          <a class="btn btn-berry" href="https://www.twitch.tv/subs/unfilteredalexis">Gift a sub</a>
-          <ol class="milestones" id="milestones"></ol>
+          <div class="mile-detail" id="mile-detail" hidden></div>
+          <a class="btn btn-berry" data-platform="twitch" href="https://www.twitch.tv/subs/unfilteredalexis">Gift a sub</a>
         </div>
       </section>
 
@@ -179,10 +251,11 @@
           <form class="find" id="find-form">
             <label>
               Find a Twitch name
-              <input name="name" autocomplete="off" placeholder="your name" />
+              <input id="find-name" name="name" autocomplete="off" placeholder="your name" disabled />
             </label>
-            <button class="btn btn-berry" type="submit">Check</button>
+            <button class="btn btn-berry" id="find-submit" type="submit" disabled>Check</button>
           </form>
+          <p class="fine" id="find-hint">Search opens when the first names are posted.</p>
           <p class="find-result" id="find-result" aria-live="polite"></p>
         </div>
       </section>
@@ -202,30 +275,19 @@
         </div>
         <ul class="rules" id="rules-list"></ul>
       </section>
-
-      <section id="join">
-        <div class="section-head">
-          <h2>Register</h2>
-          <p>Registration is free. Post this in the Discord registration channel. A mod confirms it and you get the Lexmas 2026 role. 5 LP, once.</p>
-        </div>
-        <div class="card join-card">
-          <pre class="reg">Twitch username:</pre>
-          <button class="btn btn-gold" id="copy-reg" type="button">Copy the format</button>
-          <p class="fine">The Discord invite is in Lex’s Twitch chat. Type !discord.</p>
-          <div class="links">
-            <a class="btn btn-berry" href="https://www.twitch.tv/unfilteredalexis">Twitch</a>
-            <a class="btn btn-ghost" href="https://kick.com/unfilteredalexis">Kick</a>
-            <a class="btn btn-ghost" href="https://streamelements.com/unfilteredalexis/tip">Tip</a>
-            <a class="btn btn-ghost" href="https://throne.com/unfilteredalexis">Throne</a>
-            <a class="btn btn-ghost" href="https://beacons.ai/unfilteredalexis">Stream socials</a>
-            <a class="btn btn-ghost" href="https://beacons.ai/unfiltered.lex">Lex</a>
-          </div>
-        </div>
-      </section>
     </main>
     <footer id="footer">
+      <nav class="links" aria-label="Stream links">
+        <a class="btn btn-ghost" data-platform="twitch" href="https://www.twitch.tv/unfilteredalexis">Twitch</a>
+        <a class="btn btn-ghost" data-platform="kick" href="https://kick.com/unfilteredalexis">Kick</a>
+        <a class="btn btn-ghost" data-platform="streamelements" href="https://streamelements.com/unfilteredalexis/tip">Tip</a>
+        <a class="btn btn-ghost" data-platform="throne" href="https://throne.com/unfilteredalexis">Throne</a>
+        <a class="btn btn-ghost" data-platform="beacons" href="https://beacons.ai/unfilteredalexis">Stream socials</a>
+        <a class="btn btn-ghost" data-platform="beacons" href="https://beacons.ai/unfiltered.lex">Lex</a>
+      </nav>
       <p>Lexmas closes December 31, 2026 at 11:59 PM EST. Winners on January 1.</p>
       <p>Points on this page are an estimate unless they are on the Nice List. Mods verify the rest.</p>
+      <p>Fan site for Unfiltered Alexis. Not affiliated with or endorsed by the streamer.</p>
     </footer>
     <div class="peek" id="peek">
       <p>You reached the toe of the stocking.</p>
@@ -237,13 +299,13 @@
       <a href="#tally"><span class="nav-ico" aria-hidden="true">♥</span><span>LP</span></a>
       <a href="#competitions"><span class="nav-ico" aria-hidden="true">🎁</span><span>Comps</span></a>
       <a href="#subs"><span class="nav-ico" aria-hidden="true">★</span><span>Subs</span></a>
+      <a href="#join"><span class="nav-ico" aria-hidden="true">🎀</span><span>Join</span></a>
     </nav>
-    <a class="lp-pill" id="lp-pill" href="#tally" hidden><span>Your estimate</span> <strong>0 LP</strong></a>
-    <dialog id="door-dialog">
+    <dialog id="door-dialog" aria-labelledby="door-title">
       <form method="dialog">
         <h3 id="door-title"></h3>
         <p id="door-body"></p>
-        <button class="btn btn-berry" value="close">Close</button>
+        <button class="btn btn-berry" id="door-close" value="close" autofocus>Close</button>
       </form>
     </dialog>
     <noscript>
