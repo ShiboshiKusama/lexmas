@@ -110,6 +110,7 @@ function tick() {
   const el = document.querySelector("#countdown");
   if (!beat) {
     el.textContent = "Grand prizes are out. Thank you for playing.";
+    paintSticky();
     return;
   }
   const at = zonedTime(beat.date, beat.hour, beat.minute, beat.second);
@@ -124,6 +125,35 @@ function tick() {
   label.className = "count-label";
   label.textContent = beat.label;
   el.append(num, label);
+  paintSticky();
+}
+
+function paintSticky() {
+  const now = new Date();
+  const key = nyParts(now).key;
+  const door = DOORS.find((item) => doorState(item.day, now) === "today");
+  const opened = loadHabits().opened.includes(key);
+  const doorEl = document.querySelector("#sticky-door");
+  if (door) doorEl.textContent = opened ? `Door ${door.day} · opened` : `Door ${door.day} · ready`;
+  else doorEl.textContent = key < "2026-12-01" ? "Opens Dec 1" : "Doors closed";
+
+  const beat = nextBeat(BEATS, now);
+  const when = document.querySelector("#sticky-when");
+  if (!beat) {
+    when.textContent = "All wrapped";
+    when.classList.remove("is-urgent");
+  } else {
+    const left = zonedTime(beat.date, beat.hour, beat.minute, beat.second) - now;
+    const short = beat.label
+      .replace(" entries close", " closes")
+      .replace("First Nice List update", "Nice List")
+      .replace("Nice List update", "Nice List")
+      .replace("Final competition winners", "Winners")
+      .replace("Grand prize announcement", "Prizes");
+    when.textContent = `${formatRemaining(left)} · ${short}`;
+    when.classList.toggle("is-urgent", left < 24 * 60 * 60 * 1000);
+  }
+  document.querySelector("#sticky-lp").textContent = `${displayScore().total} LP`;
 }
 
 function doorHint(door, state, now) {
@@ -212,12 +242,15 @@ function renderToday() {
   }
   renderStreak();
   renderMission();
+  paintSticky();
 }
 
 function renderCalendar() {
   const now = new Date();
   const grid = document.querySelector("#calendar");
   const strip = document.querySelector("#day-strip");
+  grid.classList.remove("is-loading");
+  grid.removeAttribute("aria-busy");
   grid.replaceChildren();
   strip.replaceChildren();
 
@@ -388,6 +421,7 @@ function paintTotal(pop) {
   pill.hidden = total === 0;
   pill.querySelector("strong").textContent = `${total} LP`;
   paintCheckin();
+  paintSticky();
 }
 
 function paintCheckin() {
@@ -411,6 +445,8 @@ function syncTally() {
 
 function renderTally() {
   const root = document.querySelector("#tally-groups");
+  root.classList.remove("skel-rows");
+  root.removeAttribute("aria-busy");
   root.replaceChildren();
   for (const group of TALLY_GROUPS) {
     const field = document.createElement("fieldset");
@@ -441,7 +477,8 @@ function renderTally() {
         const strong = document.createElement("strong");
         strong.textContent = item.label;
         const small = document.createElement("small");
-        small.textContent = `+${item.points} LP each · ${item.hint}`;
+        small.textContent = item.id === "gifts" ? item.hint : `+${item.points} LP each · ${item.hint}`;
+        if (item.id === "gifts") small.className = "gift-rate";
         copy.append(strong, small);
         const stepper = document.createElement("div");
         stepper.className = "stepper";
@@ -509,6 +546,9 @@ function renderSubs() {
   }
   const pct = Math.max(0, Math.min(100, (subs / 150) * 100));
   document.querySelector("#sub-fill").style.width = `${pct}%`;
+  document.querySelector("#top-sub-count").textContent = String(subs);
+  document.querySelector("#top-sub-fill").style.width = `${pct}%`;
+  document.querySelector("#top-subs").classList.remove("is-loading");
   const meter = document.querySelector("#sub-meter");
   meter.setAttribute("aria-valuenow", String(Math.min(subs, 150)));
   const marks = document.querySelector("#meter-marks");
@@ -803,6 +843,7 @@ function init() {
     const board = document.querySelector("#board");
     board.classList.remove("skeleton");
     board.textContent = "The Nice List will show here once it is posted.";
+    document.querySelector("#top-subs").classList.remove("is-loading");
   });
 }
 

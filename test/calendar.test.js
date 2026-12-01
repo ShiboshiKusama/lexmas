@@ -49,6 +49,9 @@ test("point math matches the public rates", () => {
   assert.equal(tallyTotal(TALLY_GROUPS, allComps).total, 60);
   assert.equal(tallyTotal(TALLY_GROUPS, { santa: 4 }).total, 20);
   assert.equal(tallyTotal(TALLY_GROUPS, { gifts: 5 }).total, 25);
+  const gifts = TALLY_GROUPS.flatMap((group) => group.items).find((item) => item.id === "gifts");
+  assert.equal(gifts.points, 5);
+  assert.match(gifts.hint, /5 gifted subs → \+25 LP/);
   assert.equal(tallyTotal(TALLY_GROUPS, { register: 1, socials: 1 }).total, 15);
   assert.equal(tallyTotal(TALLY_GROUPS, { chat: 2, attend: 1 }).total, 8);
 });

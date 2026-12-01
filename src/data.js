@@ -154,7 +154,7 @@ export const TALLY_GROUPS = [
       { id: "prime", kind: "count", max: 3, points: 3, short: "Prime", label: "Prime subscription", hint: "Your Prime sub." },
       { id: "t2", kind: "count", max: 3, points: 10, short: "Tier 2", label: "Tier 2 subscription", hint: "Your sub." },
       { id: "t3", kind: "count", max: 3, points: 15, short: "Tier 3", label: "Tier 3 subscription", hint: "Your sub." },
-      { id: "gifts", kind: "count", max: 100, points: 5, short: "Gifted subs", label: "Gifted subs", hint: "5 LP each. Five gifts is 25 LP, same rate, not extra." },
+      { id: "gifts", kind: "count", max: 100, points: 5, short: "Gifted subs", label: "Gifted subs", hint: "5 gifted subs → +25 LP" },
     ],
   },
   {

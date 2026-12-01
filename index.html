@@ -15,7 +15,7 @@
       property="og:description"
       content="The nice list, the competitions, and the 150-sub goal. December with Unfiltered Alexis."
     />
-    <meta property="og:image" content="https://lexmas.fun/portrait.jpg" />
+    <meta property="og:image" content="https://lexmas.fun/cover.jpg" />
     <meta property="og:url" content="https://lexmas.fun/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -33,24 +33,37 @@
     </div>
     <div id="snow" aria-hidden="true"></div>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="nav">
-      <a href="#today">Today</a>
-      <a href="#competitions">Comps</a>
-      <a href="#tally">Your LP</a>
-      <a href="#santa">Santa</a>
-      <a href="#subs">150 subs</a>
-      <a href="#nice">Nice List</a>
-      <a href="#prizes">Prizes</a>
-      <a href="#rules">Rules</a>
-      <a href="#join">Join</a>
-      <button class="nav-tool" id="theme-toggle" type="button" aria-pressed="false">Night</button>
-      <button class="nav-tool" id="snow-toggle" type="button" aria-pressed="true">Snow</button>
+    <header class="topbar">
+      <nav class="nav">
+        <a href="#today">Today</a>
+        <a href="#competitions">Comps</a>
+        <a href="#tally">Your LP</a>
+        <a href="#santa">Santa</a>
+        <a href="#subs">150 subs</a>
+        <a href="#nice">Nice List</a>
+        <a href="#prizes">Prizes</a>
+        <a href="#rules">Rules</a>
+        <a href="#join">Join</a>
+        <button class="nav-tool" id="theme-toggle" type="button" aria-pressed="false">Night</button>
+        <button class="nav-tool" id="snow-toggle" type="button" aria-pressed="true">Snow</button>
+      </nav>
+      <a class="top-subs is-loading" id="top-subs" href="#subs">
+        <span class="top-subs-label"><strong id="top-sub-count">0</strong> / 150</span>
+        <span class="top-sub-track" aria-hidden="true"><span id="top-sub-fill"></span></span>
+      </a>
+      <aside class="today-sticky" id="today-sticky" aria-label="Today at a glance">
+        <a href="#today" id="sticky-door">Today’s door</a>
+        <a href="#competitions" id="sticky-when">Next deadline</a>
+        <a href="#tally" id="sticky-lp">0 LP</a>
+      </aside>
     </header>
     <main id="main">
       <p id="announce" class="announce" hidden></p>
-      <p id="habit-banner" class="habit-banner" hidden></p>
-      <article id="mission" class="card mission" hidden></article>
       <section class="hero" id="top">
+        <button class="cover" id="portrait" type="button" aria-label="Tap the Lexmas cover for a note">
+          <img src="/cover.jpg" alt="Lexmas 2026 cover. Alexis in a Santa hat with a white dog, gifts, snow, and lights." width="1600" height="1112" />
+        </button>
+        <p class="whisper" id="whisper" aria-live="polite">Tap the cover.</p>
         <div class="hero-copy">
           <p class="kicker">Unfiltered Alexis</p>
           <h1><span class="script">welcome to</span> Lexmas</h1>
@@ -64,14 +77,9 @@
             <a class="btn btn-ghost" href="https://kick.com/unfilteredalexis">Kick</a>
           </div>
         </div>
-        <div class="hero-art">
-          <button class="portrait" id="portrait" type="button" aria-label="Tap Lex for a Lexmas note">
-            <span class="tape" aria-hidden="true"></span>
-            <img src="/portrait.jpg" alt="Illustrated portrait of Alexis, long black hair, black top, gold outline, pink hearts and gold stars" width="1254" height="1254" />
-          </button>
-          <p class="whisper" id="whisper" aria-live="polite">Tap the portrait.</p>
-        </div>
       </section>
+      <p id="habit-banner" class="habit-banner" hidden></p>
+      <article id="mission" class="card mission" hidden></article>
 
       <section id="today">
         <div class="section-head">
@@ -81,7 +89,12 @@
         <p class="streak" id="streak"></p>
         <article class="card today-card" id="today-card"></article>
         <div class="day-strip" id="day-strip" aria-label="Days"></div>
-        <div class="cal" id="calendar"></div>
+        <div class="cal-scroll">
+          <div class="cal is-loading" id="calendar" aria-busy="true">
+            <span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span>
+            <span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span>
+          </div>
+        </div>
       </section>
 
       <section id="competitions">
@@ -114,7 +127,11 @@
             <p id="share-line">Screenshot this, or copy a one-line summary.</p>
             <button class="btn btn-ghost" id="copy-share" type="button">Copy summary</button>
           </article>
-          <div id="tally-groups"></div>
+          <div id="tally-groups" class="skel-rows" aria-busy="true">
+            <span class="skel"></span>
+            <span class="skel"></span>
+            <span class="skel"></span>
+          </div>
           <button class="btn btn-ghost" id="reset-tally" type="button">Clear this phone’s estimate</button>
         </div>
       </section>
@@ -210,11 +227,10 @@
     </footer>
     <nav class="dock" aria-label="Jump">
       <a href="#today">Today</a>
-      <a href="#calendar">Days</a>
+      <a href="#calendar">Calendar</a>
       <a href="#tally">LP</a>
       <a href="#competitions">Comps</a>
       <a href="#subs">Subs</a>
-      <a href="#prizes">Prizes</a>
     </nav>
     <a class="lp-pill" id="lp-pill" href="#tally" hidden><span>Your estimate</span> <strong>0 LP</strong></a>
     <dialog id="door-dialog">
