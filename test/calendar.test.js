@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { COMPS, DOORS, TALLY_GROUPS } from "../src/data.js";
 import { compStatus, doorState, nyParts, zonedTime } from "../src/calendar.js";
 import { tallyTotal } from "../src/tally.js";
+import { doorStreak, paceLine } from "../src/habits.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -50,6 +51,14 @@ test("point math matches the public rates", () => {
   assert.equal(tallyTotal(TALLY_GROUPS, { gifts: 5 }).total, 25);
   assert.equal(tallyTotal(TALLY_GROUPS, { register: 1, socials: 1 }).total, 15);
   assert.equal(tallyTotal(TALLY_GROUPS, { chat: 2, attend: 1 }).total, 8);
+});
+
+test("door streak counts a live run and breaks when a day is missed", () => {
+  assert.equal(doorStreak([], "2026-12-03"), 0);
+  assert.equal(doorStreak(["2026-12-01", "2026-12-02", "2026-12-03"], "2026-12-03"), 3);
+  assert.equal(doorStreak(["2026-12-01", "2026-12-02"], "2026-12-03"), 2);
+  assert.equal(doorStreak(["2026-12-01"], "2026-12-03"), 0);
+  assert.equal(paceLine(31, "2026-12-01").includes("31"), true);
 });
 
 test("the calendar has all 31 public days and no secret prompts", () => {

@@ -18,8 +18,13 @@ import {
   zonedTime,
 } from "./calendar.js";
 import { clampCount, tallyTotal } from "./tally.js";
+import { ESTIMATE_TIERS, SUB_MARKS, doorStreak, paceLine } from "./habits.js";
 
 const STORAGE = "lexmas-tally-v1";
+const HABITS = "lexmas-habits-v1";
+const THEME = "lexmas-theme";
+const SNOW = "lexmas-snow";
+const SUB_SEEN = "lexmas-sub-seen";
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const items = TALLY_GROUPS.flatMap((group) => group.items);
 
@@ -37,6 +42,56 @@ function loadState() {
 
 function saveState(state) {
   localStorage.setItem(STORAGE, JSON.stringify(state));
+}
+
+function loadHabits() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(HABITS) || "{}");
+    return {
+      opened: Array.isArray(parsed.opened) ? parsed.opened : [],
+      checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
+      egg: Boolean(parsed.egg),
+    };
+  } catch {
+    return { opened: [], checkins: [], egg: false };
+  }
+}
+
+function saveHabits(habits) {
+  localStorage.setItem(HABITS, JSON.stringify(habits));
+}
+
+function todayKey() {
+  return nyParts(new Date()).key;
+}
+
+function displayScore() {
+  const base = tallyTotal(TALLY_GROUPS, loadState());
+  const habits = loadHabits();
+  const checkinPts = habits.checkins.length * 2;
+  const eggPts = habits.egg ? 5 : 0;
+  const parts = base.parts.slice();
+  if (checkinPts) parts.push({ label: "Site check-in", pts: checkinPts });
+  if (eggPts) parts.push({ label: "Portrait blink", pts: eggPts });
+  return { total: base.total + checkinPts + eggPts, parts, habits };
+}
+
+function floatBit(host, symbol) {
+  if (reduce || !host) return;
+  const bit = document.createElement("span");
+  bit.className = "floater";
+  bit.textContent = symbol;
+  bit.style.left = `${18 + Math.random() * 64}%`;
+  bit.style.top = `${28 + Math.random() * 36}%`;
+  host.append(bit);
+  bit.addEventListener("animationend", () => bit.remove());
+}
+
+function burst(host, symbols = ["♥", "✦"]) {
+  if (reduce || !host) return;
+  for (let i = 0; i < 8; i += 1) {
+    floatBit(host, symbols[i % symbols.length]);
+  }
 }
 
 function escapeHtml(value) {
@@ -58,14 +113,59 @@ function tick() {
     return;
   }
   const at = zonedTime(beat.date, beat.hour, beat.minute, beat.second);
+  const left = at - now;
+  el.classList.toggle("count-hot", left < 24 * 60 * 60 * 1000);
+  el.classList.toggle("count-urgent", left < 6 * 60 * 60 * 1000);
   el.replaceChildren();
   const num = document.createElement("span");
   num.className = "count-num";
-  num.textContent = formatRemaining(at - now);
+  num.textContent = formatRemaining(left);
   const label = document.createElement("span");
   label.className = "count-label";
   label.textContent = beat.label;
   el.append(num, label);
+}
+
+function doorHint(door, state, now) {
+  if (state === "future") return "Locked";
+  if (state === "today") {
+    const comp = COMPS.find((item) => item.end === nyParts(now).key);
+    if (comp) return "Closes tonight";
+    return "Open";
+  }
+  if (door.list) return "Nice List";
+  return "Look back";
+}
+
+function doorScrollTarget(door) {
+  const text = `${door.title} ${door.body}`.toLowerCase();
+  if (text.includes("regist")) return "#join";
+  if (text.includes("nice list") || text.includes("winner")) return "#nice";
+  if (text.includes("sub")) return "#subs";
+  if (
+    text.includes("competition") ||
+    text.includes("tree") ||
+    text.includes("goji") ||
+    text.includes("gingerbread") ||
+    text.includes("card") ||
+    text.includes("entries")
+  ) {
+    return "#competitions";
+  }
+  return "#today";
+}
+
+function renderStreak() {
+  const key = todayKey();
+  const streak = doorStreak(loadHabits().opened, key);
+  const el = document.querySelector("#streak");
+  if (key < "2026-12-01" || key > "2026-12-31") {
+    el.textContent = "";
+    return;
+  }
+  el.textContent = streak
+    ? `You’ve opened ${streak} day${streak === 1 ? "" : "s"} in a row.`
+    : "Open today’s door to start a streak.";
 }
 
 function renderToday() {
@@ -73,6 +173,7 @@ function renderToday() {
   const card = document.querySelector("#today-card");
   const key = nyParts(now).key;
   card.replaceChildren();
+  card.classList.remove("glow");
 
   const kicker = document.createElement("p");
   kicker.className = "today-kicker";
@@ -83,24 +184,42 @@ function renderToday() {
     kicker.textContent = "Closed";
     title.textContent = "Lexmas 2026 is over";
     body.textContent = "Points locked on December 31. Grand prizes were announced January 1.";
+    card.append(kicker, title, body);
   } else if (key < "2026-12-01") {
     kicker.textContent = "Not yet";
     title.textContent = "Doors open December 1";
     body.textContent = "Registration, the first competition, and the Nice List all start that day.";
+    card.append(kicker, title, body);
   } else {
     const door = DOORS.find((item) => doorState(item.day, now) === "today");
-    kicker.textContent = `Door ${door.day} · December ${door.day}`;
+    const opened = loadHabits().opened.includes(key);
+    card.classList.add("glow");
+    const launch = document.createElement("button");
+    launch.type = "button";
+    launch.className = "today-launch";
+    launch.id = "today-launch";
+    const num = document.createElement("span");
+    num.className = "today-num";
+    num.textContent = String(door.day);
+    const copy = document.createElement("span");
+    kicker.textContent = opened ? `Door ${door.day} · opened` : `Door ${door.day} · December ${door.day}`;
     title.textContent = door.title;
     body.textContent = door.body;
+    copy.append(kicker, title, body);
+    launch.append(num, copy);
+    launch.addEventListener("click", () => openDoor(door, "today", launch));
+    card.append(launch);
   }
-
-  card.append(kicker, title, body);
+  renderStreak();
+  renderMission();
 }
 
 function renderCalendar() {
   const now = new Date();
-  const grid = document.querySelector("#cal");
+  const grid = document.querySelector("#calendar");
+  const strip = document.querySelector("#day-strip");
   grid.replaceChildren();
+  strip.replaceChildren();
 
   for (const label of ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]) {
     const cell = document.createElement("div");
@@ -123,21 +242,64 @@ function renderCalendar() {
     const num = document.createElement("span");
     num.className = "door-num";
     num.textContent = String(door.day);
+    const hint = doorHint(door, state, now);
+    btn.dataset.hint = hint;
     btn.append(num);
-    btn.setAttribute(
-      "aria-label",
-      state === "future" ? `December ${door.day}, still shut` : `December ${door.day}: ${door.title}`,
-    );
-    btn.addEventListener("click", () => openDoor(door, state));
+    btn.setAttribute("aria-label", `December ${door.day}, ${hint}. ${state === "future" ? "Still shut." : door.title}`);
+    btn.addEventListener("click", () => openDoor(door, state, btn));
     grid.append(btn);
+
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = `chip chip-${state}`;
+    chip.textContent = String(door.day);
+    chip.title = hint;
+    chip.setAttribute("aria-label", `December ${door.day}, ${hint}`);
+    if (state === "today") chip.classList.add("chip-now");
+    chip.addEventListener("click", () => {
+      btn.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
+      openDoor(door, state, btn);
+    });
+    strip.append(chip);
   }
+  const current = strip.querySelector(".chip-now");
+  if (current) strip.scrollLeft = Math.max(0, current.offsetLeft - strip.clientWidth / 2);
 }
 
-function openDoor(door, state) {
+function markOpened(door) {
+  const habits = loadHabits();
+  const key = `2026-12-${String(door.day).padStart(2, "0")}`;
+  if (!habits.opened.includes(key)) {
+    habits.opened.push(key);
+    saveHabits(habits);
+  }
+  renderToday();
+}
+
+function flash(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  el.classList.add("flash");
+  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  window.setTimeout(() => el.classList.remove("flash"), 1400);
+}
+
+function openDoor(door, state, host) {
+  const dialog = document.querySelector("#door-dialog");
   document.querySelector("#door-title").textContent = state === "future" ? `December ${door.day}` : door.title;
   document.querySelector("#door-body").textContent =
     state === "future" ? "This door opens that morning. No peeking." : door.body;
-  document.querySelector("#door-dialog").showModal();
+  if (state !== "future") {
+    markOpened(door);
+    const card = document.querySelector("#today-card");
+    const launch = document.querySelector("#today-launch");
+    const popHost = host?.isConnected ? host : launch;
+    popHost?.classList.add("door-pop");
+    window.setTimeout(() => popHost?.classList.remove("door-pop"), 500);
+    burst(card, ["✦", "❄", "♥"]);
+    dialog.addEventListener("close", () => flash(doorScrollTarget(door)), { once: true });
+  }
+  if (!dialog.open) dialog.showModal();
 }
 
 function renderComps() {
@@ -195,15 +357,44 @@ function renderRules() {
   }
 }
 
-function paintTotal() {
-  const { total, parts } = tallyTotal(TALLY_GROUPS, loadState());
-  document.querySelector("#lp-total").textContent = String(total);
+function paintTotal(pop) {
+  const { total, parts } = displayScore();
+  const score = document.querySelector("#lp-total");
+  score.textContent = String(total);
+  if (pop && !reduce) {
+    score.classList.remove("pop");
+    void score.offsetWidth;
+    score.classList.add("pop");
+  }
   document.querySelector("#lp-parts").textContent = parts.length
     ? parts.map((part) => `${part.label} +${part.pts}`).join(" · ")
     : "Check what you have done. This stays on this phone. Mods verify the real total.";
+  document.querySelector("#pace").textContent = paceLine(total, todayKey());
+  const fill = document.querySelector("#tier-fill");
+  fill.style.width = `${Math.max(0, Math.min(100, (total / 150) * 100))}%`;
+  const names = document.querySelector("#tier-names");
+  names.replaceChildren();
+  for (const tier of ESTIMATE_TIERS) {
+    const li = document.createElement("li");
+    li.className = total >= tier.lp ? "got" : "";
+    li.textContent = `${tier.lp} ${tier.name}`;
+    names.append(li);
+  }
+  const shareTotal = document.querySelector("#share-total");
+  shareTotal.textContent = `${total} LP`;
+  document.querySelector("#share-line").textContent =
+    total > 0 ? "Screenshot this card. The mods still verify the real total." : "Check a few boxes, then this card is worth a screenshot.";
   const pill = document.querySelector("#lp-pill");
   pill.hidden = total === 0;
   pill.querySelector("strong").textContent = `${total} LP`;
+  paintCheckin();
+}
+
+function paintCheckin() {
+  const button = document.querySelector("#checkin");
+  const claimed = loadHabits().checkins.includes(todayKey());
+  button.disabled = claimed;
+  button.textContent = claimed ? "Checked in" : "Claim today’s +2";
 }
 
 function syncTally() {
@@ -286,7 +477,15 @@ function onTallyClick(event) {
   const state = loadState();
   state[item.id] = clampCount(item, (Number(state[item.id]) || 0) + Number(btn.dataset.step));
   saveState(state);
+  const output = btn.parentElement.querySelector("output");
+  if (output) {
+    output.classList.remove("pop");
+    void output.offsetWidth;
+    output.classList.add("pop");
+  }
+  floatBit(btn.parentElement, Number(btn.dataset.step) > 0 ? "🎁" : "❄");
   syncTally();
+  paintTotal(true);
 }
 
 function onTallyChange(event) {
@@ -295,16 +494,48 @@ function onTallyChange(event) {
   const state = loadState();
   state[input.dataset.id] = input.checked ? 1 : 0;
   saveState(state);
-  paintTotal();
+  if (input.checked) floatBit(input.closest(".check") || input, "🎁");
+  paintTotal(true);
 }
 
 function renderSubs() {
   const subs = Math.max(0, Number(standings.subs) || 0);
-  document.querySelector("#sub-count").textContent = String(subs);
+  const count = document.querySelector("#sub-count");
+  count.textContent = String(subs);
+  count.classList.remove("pop");
+  if (!reduce) {
+    void count.offsetWidth;
+    count.classList.add("pop");
+  }
   const pct = Math.max(0, Math.min(100, (subs / 150) * 100));
   document.querySelector("#sub-fill").style.width = `${pct}%`;
   const meter = document.querySelector("#sub-meter");
   meter.setAttribute("aria-valuenow", String(Math.min(subs, 150)));
+  const marks = document.querySelector("#meter-marks");
+  marks.replaceChildren();
+  for (const mark of SUB_MARKS) {
+    const tick = document.createElement("span");
+    tick.style.left = `${(mark / 150) * 100}%`;
+    tick.className = subs >= mark ? "hit" : "";
+    tick.textContent = String(mark);
+    marks.append(tick);
+  }
+  const seen = Number(localStorage.getItem(SUB_SEEN) || 0);
+  const reached = SUB_MARKS.filter((mark) => subs >= mark);
+  const top = reached.length ? reached[reached.length - 1] : 0;
+  const cheer = document.querySelector("#sub-cheer");
+  if (top > seen) {
+    localStorage.setItem(SUB_SEEN, String(top));
+    cheer.hidden = false;
+    cheer.textContent = top === 150 ? "150 subs. The pile is full." : `${top} subs. That milestone just lit up.`;
+    burst(meter, ["🎁", "✦", "❄"]);
+  } else if (top >= 150) {
+    cheer.hidden = false;
+    cheer.textContent = "150 subs. The pile is full.";
+  } else if (top > 0) {
+    cheer.hidden = false;
+    cheer.textContent = `${top} subs reached. The next mark is still ahead.`;
+  }
   const list = document.querySelector("#milestones");
   list.replaceChildren();
   for (const milestone of MILESTONES) {
@@ -331,6 +562,7 @@ function sortedEntries() {
 function renderBoard() {
   const root = document.querySelector("#board");
   const updated = document.querySelector("#board-updated");
+  root.classList.remove("skeleton");
   root.replaceChildren();
   const entries = sortedEntries();
   if (standings.updated) updated.textContent = `Updated ${standings.updated}`;
@@ -398,17 +630,66 @@ function onFind(event) {
   out.textContent = `${index + 1}. ${entries[index].name} · ${Number(entries[index].lp) || 0} LP`;
 }
 
-function burst(host) {
-  if (reduce) return;
-  for (let i = 0; i < 8; i += 1) {
-    const bit = document.createElement("span");
-    bit.className = "floater";
-    bit.textContent = i % 2 ? "♥" : "✦";
-    bit.style.left = `${18 + Math.random() * 64}%`;
-    bit.style.top = `${28 + Math.random() * 36}%`;
-    host.append(bit);
-    bit.addEventListener("animationend", () => bit.remove());
+function renderMission() {
+  const key = todayKey();
+  const mission = document.querySelector("#mission");
+  const banner = document.querySelector("#habit-banner");
+  if (key < "2026-12-01" || key > "2026-12-31") {
+    mission.hidden = true;
+    banner.hidden = true;
+    return;
   }
+  const habits = loadHabits();
+  const opened = habits.opened.includes(key);
+  banner.hidden = opened;
+  banner.textContent = opened ? "" : "You haven’t opened today’s door yet.";
+  const comp = COMPS.find((item) => compStatus(item, new Date()) === "open");
+  let title = "Be in chat today";
+  let body = "Active chat is 3 LP once a mod counts the day.";
+  let href = "https://www.twitch.tv/unfilteredalexis";
+  if (!opened) {
+    title = "Open today’s door";
+    body = "One tap. That’s how the streak starts.";
+    href = "#today";
+  } else if (!habits.checkins.includes(key)) {
+    title = "Claim the phone check-in";
+    body = "+2 on this phone’s estimate. Mods do not add it.";
+    href = "#tally";
+  } else if (comp) {
+    title = `${comp.name} is open`;
+    body = "Get the entry in before Saturday at 11:59 PM EST.";
+    href = "#competitions";
+  }
+  mission.hidden = false;
+  mission.replaceChildren();
+  const kicker = document.createElement("p");
+  kicker.className = "today-kicker";
+  kicker.textContent = "Today’s mission";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  const copy = document.createElement("p");
+  copy.textContent = body;
+  const link = document.createElement("a");
+  link.className = "btn btn-berry";
+  link.href = href;
+  link.textContent = href.startsWith("#") ? "Take me there" : "Watch";
+  mission.append(kicker, heading, copy, link);
+}
+
+function applyTheme(mode) {
+  const dark = mode === "dark";
+  document.body.classList.toggle("theme-dark", dark);
+  const button = document.querySelector("#theme-toggle");
+  button.textContent = dark ? "Day" : "Night";
+  button.setAttribute("aria-pressed", dark ? "true" : "false");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#140c10" : "#fff6ee");
+}
+
+function applySnow(on) {
+  document.body.classList.toggle("snow-off", !on);
+  const button = document.querySelector("#snow-toggle");
+  button.textContent = on ? "Snow on" : "Snow off";
+  button.setAttribute("aria-pressed", on ? "true" : "false");
 }
 
 function snow() {
@@ -427,7 +708,36 @@ function snow() {
   }
 }
 
+const portraitTaps = [];
+
+function onPortrait(event) {
+  const nowMs = Date.now();
+  portraitTaps.push(nowMs);
+  while (portraitTaps.length && nowMs - portraitTaps[0] > 1600) portraitTaps.shift();
+  const habits = loadHabits();
+  const whisper = document.querySelector("#whisper");
+  if (portraitTaps.length >= 5 && !habits.egg) {
+    habits.egg = true;
+    saveHabits(habits);
+    whisper.textContent = "Five taps. Lex blinked. +5 on this phone only.";
+    burst(event.currentTarget, ["♥", "✦", "🎁"]);
+    paintTotal(true);
+    portraitTaps.length = 0;
+    return;
+  }
+  const key = todayKey();
+  const door = DOORS.find((item) => `2026-12-${String(item.day).padStart(2, "0")}` === key);
+  whisper.textContent = door && whisperAt % 2 === 0 ? door.title : WHISPERS[whisperAt % WHISPERS.length];
+  whisperAt += 1;
+  burst(event.currentTarget);
+}
+
 function init() {
+  applyTheme(localStorage.getItem(THEME) === "dark" ? "dark" : "light");
+  const snowOn = localStorage.getItem(SNOW) !== "off" && !reduce;
+  applySnow(snowOn);
+  if (snowOn) snow();
+
   tick();
   setInterval(tick, 1000);
   renderToday();
@@ -436,7 +746,6 @@ function init() {
   renderPrizes();
   renderRules();
   renderTally();
-  snow();
 
   document.querySelector("#tally-groups").addEventListener("click", onTallyClick);
   document.querySelector("#tally-groups").addEventListener("change", onTallyChange);
@@ -444,13 +753,42 @@ function init() {
     if (!window.confirm("Clear your estimate on this phone?")) return;
     localStorage.removeItem(STORAGE);
     syncTally();
+    renderMission();
+  });
+  document.querySelector("#checkin").addEventListener("click", (event) => {
+    const habits = loadHabits();
+    const key = todayKey();
+    if (habits.checkins.includes(key)) return;
+    habits.checkins.push(key);
+    saveHabits(habits);
+    paintTotal(true);
+    renderMission();
+    burst(event.currentTarget, ["🎁", "✦"]);
+  });
+  document.querySelector("#copy-share").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const { total } = displayScore();
+    const text = `My Lexmas 2026 estimate is ${total} LP. Official points are whatever the mods verify. https://lexmas.fun`;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Select the card";
+    }
+  });
+  document.querySelector("#theme-toggle").addEventListener("click", () => {
+    const next = document.body.classList.contains("theme-dark") ? "light" : "dark";
+    localStorage.setItem(THEME, next);
+    applyTheme(next);
+  });
+  document.querySelector("#snow-toggle").addEventListener("click", () => {
+    const on = document.body.classList.contains("snow-off");
+    localStorage.setItem(SNOW, on ? "on" : "off");
+    applySnow(on);
+    if (on && !document.querySelector("#snow").childElementCount) snow();
   });
   document.querySelector("#find-form").addEventListener("submit", onFind);
-  document.querySelector("#portrait").addEventListener("click", (event) => {
-    document.querySelector("#whisper").textContent = WHISPERS[whisperAt % WHISPERS.length];
-    whisperAt += 1;
-    burst(event.currentTarget);
-  });
+  document.querySelector("#portrait").addEventListener("click", onPortrait);
   document.querySelector("#copy-reg").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     try {
@@ -462,7 +800,9 @@ function init() {
   });
 
   loadStandings().catch(() => {
-    document.querySelector("#board").textContent = "The Nice List will show here once it is posted.";
+    const board = document.querySelector("#board");
+    board.classList.remove("skeleton");
+    board.textContent = "The Nice List will show here once it is posted.";
   });
 }
 

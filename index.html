@@ -43,9 +43,13 @@
       <a href="#prizes">Prizes</a>
       <a href="#rules">Rules</a>
       <a href="#join">Join</a>
+      <button class="nav-tool" id="theme-toggle" type="button" aria-pressed="false">Night</button>
+      <button class="nav-tool" id="snow-toggle" type="button" aria-pressed="true">Snow</button>
     </header>
     <main id="main">
       <p id="announce" class="announce" hidden></p>
+      <p id="habit-banner" class="habit-banner" hidden></p>
+      <article id="mission" class="card mission" hidden></article>
       <section class="hero" id="top">
         <div class="hero-copy">
           <p class="kicker">Unfiltered Alexis</p>
@@ -74,8 +78,10 @@
           <h2>Today’s door</h2>
           <p>Thirty-one days. Open doors tell you what is actually happening. Shut doors stay shut.</p>
         </div>
+        <p class="streak" id="streak"></p>
         <article class="card today-card" id="today-card"></article>
-        <div class="cal" id="cal"></div>
+        <div class="day-strip" id="day-strip" aria-label="Days"></div>
+        <div class="cal" id="calendar"></div>
       </section>
 
       <section id="competitions">
@@ -96,7 +102,18 @@
             <p class="score-kicker">Estimated LP</p>
             <p class="score" id="lp-total">0</p>
             <p class="parts" id="lp-parts">Check what you have done. This stays on this phone.</p>
+            <p class="pace" id="pace"></p>
+            <div class="tier-track" id="tier-track" aria-hidden="true"><span id="tier-fill"></span></div>
+            <ol class="tier-names" id="tier-names"></ol>
+            <button class="btn btn-gold" id="checkin" type="button">Claim today’s +2</button>
+            <p class="fine" id="checkin-note">This +2 stays on this phone. Mods do not add it.</p>
           </div>
+          <article class="share-card" id="share-card">
+            <p class="kicker">My Lexmas estimate</p>
+            <p class="share-total" id="share-total">0 LP</p>
+            <p id="share-line">Screenshot this, or copy a one-line summary.</p>
+            <button class="btn btn-ghost" id="copy-share" type="button">Copy summary</button>
+          </article>
           <div id="tally-groups"></div>
           <button class="btn btn-ghost" id="reset-tally" type="button">Clear this phone’s estimate</button>
         </div>
@@ -120,9 +137,14 @@
         </div>
         <div class="card">
           <p class="sub-readout"><strong id="sub-count">0</strong> <span>/ 150 subs</span></p>
-          <div class="meter" id="sub-meter" role="meter" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" aria-label="Community subs out of 150">
-            <span id="sub-fill"></span>
+          <div class="meter-wrap">
+            <div class="meter" id="sub-meter" role="meter" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" aria-label="Community subs out of 150">
+              <span id="sub-fill"></span>
+            </div>
+            <div class="meter-marks" id="meter-marks"></div>
           </div>
+          <p class="sub-cheer" id="sub-cheer" hidden></p>
+          <a class="btn btn-berry" href="https://www.twitch.tv/subs/unfilteredalexis">Gift a sub</a>
           <ol class="milestones" id="milestones"></ol>
         </div>
       </section>
@@ -134,7 +156,7 @@
         </div>
         <div class="card">
           <p class="updated" id="board-updated"></p>
-          <div id="board"></div>
+          <div id="board" class="skeleton">Loading the Nice List…</div>
           <form class="find" id="find-form">
             <label>
               Find a Twitch name
@@ -186,6 +208,14 @@
       <p>Lexmas closes December 31, 2026 at 11:59 PM EST. Winners on January 1.</p>
       <p>Points on this page are an estimate unless they are on the Nice List. Mods verify the rest.</p>
     </footer>
+    <nav class="dock" aria-label="Jump">
+      <a href="#today">Today</a>
+      <a href="#calendar">Days</a>
+      <a href="#tally">LP</a>
+      <a href="#competitions">Comps</a>
+      <a href="#subs">Subs</a>
+      <a href="#prizes">Prizes</a>
+    </nav>
     <a class="lp-pill" id="lp-pill" href="#tally" hidden><span>Your estimate</span> <strong>0 LP</strong></a>
     <dialog id="door-dialog">
       <form method="dialog">
