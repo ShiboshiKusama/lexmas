@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lexmas 2026 · Unfiltered Alexis</title>
+    <meta
+      name="description"
+      content="Lexmas 2026 with Unfiltered Alexis. A month of competitions, points, community subs, and prizes. December 1–31."
+    />
+    <meta name="theme-color" content="#fff6ee" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Lexmas 2026" />
+    <meta
+      property="og:description"
+      content="The nice list, the competitions, and the 150-sub goal. December with Unfiltered Alexis."
+    />
+    <meta property="og:image" content="https://lexmas.fun/portrait.jpg" />
+    <meta property="og:url" content="https://lexmas.fun/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,700;1,9..144,560&family=Great+Vibes&family=Nunito:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="lights" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div id="snow" aria-hidden="true"></div>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <a href="#today">Today</a>
+      <a href="#competitions">Comps</a>
+      <a href="#tally">Your LP</a>
+      <a href="#santa">Santa</a>
+      <a href="#subs">150 subs</a>
+      <a href="#nice">Nice List</a>
+      <a href="#prizes">Prizes</a>
+      <a href="#rules">Rules</a>
+      <a href="#join">Join</a>
+    </header>
+    <main id="main">
+      <p id="announce" class="announce" hidden></p>
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="kicker">Unfiltered Alexis</p>
+          <h1><span class="script">welcome to</span> Lexmas</h1>
+          <p class="lede">
+            December 1 through December 31, 2026. Competitions, surprise missions, a community sub goal, and a Nice List that actually pays out.
+          </p>
+          <div class="count" id="countdown" aria-live="polite">Loading the clock…</div>
+          <div class="cta">
+            <a class="btn btn-berry" href="https://www.twitch.tv/unfilteredalexis">Watch on Twitch</a>
+            <a class="btn btn-gold" href="#join">Join Lexmas</a>
+            <a class="btn btn-ghost" href="https://kick.com/unfilteredalexis">Kick</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <button class="portrait" id="portrait" type="button" aria-label="Tap Lex for a Lexmas note">
+            <span class="tape" aria-hidden="true"></span>
+            <img src="/portrait.jpg" alt="Illustrated portrait of Alexis, long black hair, black top, gold outline, pink hearts and gold stars" width="1254" height="1254" />
+          </button>
+          <p class="whisper" id="whisper" aria-live="polite">Tap the portrait.</p>
+        </div>
+      </section>
+
+      <section id="today">
+        <div class="section-head">
+          <h2>Today’s door</h2>
+          <p>Thirty-one days. Open doors tell you what is actually happening. Shut doors stay shut.</p>
+        </div>
+        <article class="card today-card" id="today-card"></article>
+        <div class="cal" id="cal"></div>
+      </section>
+
+      <section id="competitions">
+        <div class="section-head">
+          <h2>Four weeks, four competitions</h2>
+          <p>Enter one for 10 LP. Enter all four for 10 each, plus a 20 LP bonus. Submissions close Saturday at 11:59 PM EST. Winners land on Sunday, with the Nice List.</p>
+        </div>
+        <div class="comp-list" id="comp-list"></div>
+      </section>
+
+      <section id="tally">
+        <div class="section-head">
+          <h2>Your Nice List tally</h2>
+          <p>Add up what you think you have earned. It saves on this phone only. The number the mods write down is the one that counts.</p>
+        </div>
+        <div class="card tally-card">
+          <div class="tally-score">
+            <p class="score-kicker">Estimated LP</p>
+            <p class="score" id="lp-total">0</p>
+            <p class="parts" id="lp-parts">Check what you have done. This stays on this phone.</p>
+          </div>
+          <div id="tally-groups"></div>
+          <button class="btn btn-ghost" id="reset-tally" type="button">Clear this phone’s estimate</button>
+        </div>
+      </section>
+
+      <section id="santa">
+        <div class="card santa-card">
+          <div class="present" aria-hidden="true"><span>🎁</span></div>
+          <div>
+            <h2>Santa’s surprise missions</h2>
+            <p>Four of them show up in Discord sometime in December. You get 24 hours, one entry each, and 5 LP when a mod confirms it. All four is 20 LP.</p>
+            <p>The prompts are not on this site. Turn notifications on for that channel or you will miss them.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="subs">
+        <div class="section-head">
+          <h2>150 subs</h2>
+          <p>New subs, resubs, and gifted subs all count toward the same pile. The number here updates when the mods do.</p>
+        </div>
+        <div class="card">
+          <p class="sub-readout"><strong id="sub-count">0</strong> <span>/ 150 subs</span></p>
+          <div class="meter" id="sub-meter" role="meter" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" aria-label="Community subs out of 150">
+            <span id="sub-fill"></span>
+          </div>
+          <ol class="milestones" id="milestones"></ol>
+        </div>
+      </section>
+
+      <section id="nice">
+        <div class="section-head">
+          <h2>The Nice List</h2>
+          <p>Verified LP only. Updated every Sunday. The board locks December 31 at 11:59 PM EST. Grand prizes are announced January 1, 2027.</p>
+        </div>
+        <div class="card">
+          <p class="updated" id="board-updated"></p>
+          <div id="board"></div>
+          <form class="find" id="find-form">
+            <label>
+              Find a Twitch name
+              <input name="name" autocomplete="off" placeholder="your name" />
+            </label>
+            <button class="btn btn-berry" type="submit">Check</button>
+          </form>
+          <p class="find-result" id="find-result" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="prizes">
+        <div class="section-head">
+          <h2>Grand prizes</h2>
+          <p>Top three verified totals. That is the whole contest.</p>
+        </div>
+        <div class="podium" id="podium"></div>
+      </section>
+
+      <section id="rules">
+        <div class="section-head">
+          <h2>Rules</h2>
+          <p>Short version. The Discord posts are still the official ones.</p>
+        </div>
+        <ul class="rules" id="rules-list"></ul>
+      </section>
+
+      <section id="join">
+        <div class="section-head">
+          <h2>Register</h2>
+          <p>Registration is free. Post this in the Discord registration channel. A mod confirms it and you get the Lexmas 2026 role. 5 LP, once.</p>
+        </div>
+        <div class="card join-card">
+          <pre class="reg">Twitch username:</pre>
+          <button class="btn btn-gold" id="copy-reg" type="button">Copy the format</button>
+          <p class="fine">The Discord invite is in Lex’s Twitch chat. Type !discord.</p>
+          <div class="links">
+            <a class="btn btn-berry" href="https://www.twitch.tv/unfilteredalexis">Twitch</a>
+            <a class="btn btn-ghost" href="https://kick.com/unfilteredalexis">Kick</a>
+            <a class="btn btn-ghost" href="https://streamelements.com/unfilteredalexis/tip">Tip</a>
+            <a class="btn btn-ghost" href="https://throne.com/unfilteredalexis">Throne</a>
+            <a class="btn btn-ghost" href="https://beacons.ai/unfilteredalexis">Stream socials</a>
+            <a class="btn btn-ghost" href="https://beacons.ai/unfiltered.lex">Lex</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Lexmas closes December 31, 2026 at 11:59 PM EST. Winners on January 1.</p>
+      <p>Points on this page are an estimate unless they are on the Nice List. Mods verify the rest.</p>
+    </footer>
+    <a class="lp-pill" id="lp-pill" href="#tally" hidden><span>Your estimate</span> <strong>0 LP</strong></a>
+    <dialog id="door-dialog">
+      <form method="dialog">
+        <h3 id="door-title"></h3>
+        <p id="door-body"></p>
+        <button class="btn btn-berry" value="close">Close</button>
+      </form>
+    </dialog>
+    <noscript>
+      <p class="noscript">Turn on JavaScript for the calendar, the LP tally, and the Nice List.</p>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
