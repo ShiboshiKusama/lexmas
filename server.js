@@ -71,7 +71,12 @@ const server = http.createServer((req, res) => {
     return send(res, 405, "Method not allowed");
   }
 
-  let filePath = safeJoin(ROOT, req.url || "/");
+  const rawUrl = req.url || "/";
+  const q = rawUrl.indexOf("?");
+  let pathname = q === -1 ? rawUrl : rawUrl.slice(0, q);
+  if (pathname === "/disclaimer" || pathname === "/disclaimer/") pathname = "/disclaimer.html";
+
+  let filePath = safeJoin(ROOT, pathname);
   if (!filePath) return send(res, 403, "Forbidden");
 
   fs.stat(filePath, (err, stat) => {

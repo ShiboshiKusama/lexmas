@@ -1151,6 +1151,37 @@ footer {
 footer .links { justify-content: center; margin-bottom: 0.8rem; }
 footer p { margin: 0.25rem 0; }
 
+.foot-links {
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.foot-links a {
+  color: var(--muted);
+  text-underline-offset: 0.18em;
+}
+
+.note {
+  width: min(40rem, calc(100% - 1.6rem));
+  margin: 0 auto;
+  padding: 2.2rem 0 3.5rem;
+}
+
+.note h1 {
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
+  line-height: 0.95;
+}
+
+.note h2 {
+  font-size: 1.35rem;
+  margin: 1.5rem 0 0.3rem;
+}
+
+.note p { max-width: 38rem; }
+
+.note-back { margin-top: 1.6rem; }
+
 .dock { display: none; }
 
 .peek {
