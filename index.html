@@ -46,10 +46,11 @@
         <a href="#join">Join</a>
         <button class="nav-tool" id="theme-toggle" type="button" aria-pressed="false">Night</button>
         <button class="nav-tool" id="snow-toggle" type="button" aria-pressed="true">Snow</button>
+        <button class="nav-tool" id="sound-toggle" type="button" aria-pressed="false">Music</button>
       </nav>
       <a class="top-subs is-loading" id="top-subs" href="#subs">
         <span class="top-subs-label"><strong id="top-sub-count">0</strong> / 150</span>
-        <span class="top-sub-track" aria-hidden="true"><span id="top-sub-fill"></span></span>
+        <span class="top-sub-track" aria-hidden="true"><span id="top-sub-fill"></span><span class="thermo-walker" id="thermo-walker">🎁</span></span>
       </a>
       <aside class="today-sticky" id="today-sticky" aria-label="Today at a glance">
         <a href="#today" id="sticky-door">Today’s door</a>
@@ -89,6 +90,7 @@
         <p class="streak" id="streak"></p>
         <article class="card today-card" id="today-card"></article>
         <div class="day-strip" id="day-strip" aria-label="Days"></div>
+        <p class="loader" id="page-loader"><span class="snowman" aria-hidden="true"></span><span id="loader-line">Fluffing the snow…</span></p>
         <div class="cal-scroll">
           <div class="cal is-loading" id="calendar" aria-busy="true">
             <span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span>
@@ -221,10 +223,14 @@
         </div>
       </section>
     </main>
-    <footer>
+    <footer id="footer">
       <p>Lexmas closes December 31, 2026 at 11:59 PM EST. Winners on January 1.</p>
       <p>Points on this page are an estimate unless they are on the Nice List. Mods verify the rest.</p>
     </footer>
+    <div class="peek" id="peek" hidden>
+      <span aria-hidden="true">🎁</span>
+      <p>You reached the toe of the stocking.</p>
+    </div>
     <nav class="dock" aria-label="Jump">
       <a href="#today">Today</a>
       <a href="#calendar">Calendar</a>

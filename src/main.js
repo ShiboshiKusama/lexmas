@@ -19,6 +19,7 @@ import {
 } from "./calendar.js";
 import { clampCount, tallyTotal } from "./tally.js";
 import { ESTIMATE_TIERS, SUB_MARKS, doorStreak, paceLine } from "./habits.js";
+import { armMusic, blip, musicEnabled, syncSoundButton, toggleSound } from "./sound.js";
 
 const STORAGE = "lexmas-tally-v1";
 const HABITS = "lexmas-habits-v1";
@@ -92,6 +93,32 @@ function burst(host, symbols = ["♥", "✦"]) {
   for (let i = 0; i < 8; i += 1) {
     floatBit(host, symbols[i % symbols.length]);
   }
+}
+
+function popAt(x, y, symbols = ["✦", "❄", "🎁"]) {
+  if (reduce || !Number.isFinite(x)) return;
+  for (let i = 0; i < 8; i += 1) {
+    const bit = document.createElement("span");
+    bit.className = "pop-bit";
+    bit.textContent = symbols[i % symbols.length];
+    bit.style.left = `${x}px`;
+    bit.style.top = `${y}px`;
+    bit.style.setProperty("--dx", `${(Math.random() - 0.5) * 90}px`);
+    bit.style.setProperty("--dy", `${-30 - Math.random() * 70}px`);
+    document.body.append(bit);
+    bit.addEventListener("animationend", () => bit.remove());
+  }
+}
+
+function popFrom(event, symbols) {
+  const node = event?.currentTarget || event?.target;
+  if (event?.clientX) {
+    popAt(event.clientX, event.clientY, symbols);
+    return;
+  }
+  if (!node?.getBoundingClientRect) return;
+  const box = node.getBoundingClientRect();
+  popAt(box.left + box.width / 2, box.top + box.height / 2, symbols);
 }
 
 function escapeHtml(value) {
@@ -237,7 +264,7 @@ function renderToday() {
     body.textContent = door.body;
     copy.append(kicker, title, body);
     launch.append(num, copy);
-    launch.addEventListener("click", () => openDoor(door, "today", launch));
+    launch.addEventListener("click", (event) => openDoor(door, "today", launch, event));
     card.append(launch);
   }
   renderStreak();
@@ -249,6 +276,8 @@ function renderCalendar() {
   const now = new Date();
   const grid = document.querySelector("#calendar");
   const strip = document.querySelector("#day-strip");
+  const loader = document.querySelector("#page-loader");
+  if (loader) loader.hidden = true;
   grid.classList.remove("is-loading");
   grid.removeAttribute("aria-busy");
   grid.replaceChildren();
@@ -279,7 +308,7 @@ function renderCalendar() {
     btn.dataset.hint = hint;
     btn.append(num);
     btn.setAttribute("aria-label", `December ${door.day}, ${hint}. ${state === "future" ? "Still shut." : door.title}`);
-    btn.addEventListener("click", () => openDoor(door, state, btn));
+    btn.addEventListener("click", (event) => openDoor(door, state, btn, event));
     grid.append(btn);
 
     const chip = document.createElement("button");
@@ -289,9 +318,9 @@ function renderCalendar() {
     chip.title = hint;
     chip.setAttribute("aria-label", `December ${door.day}, ${hint}`);
     if (state === "today") chip.classList.add("chip-now");
-    chip.addEventListener("click", () => {
+    chip.addEventListener("click", (event) => {
       btn.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
-      openDoor(door, state, btn);
+      openDoor(door, state, btn, event);
     });
     strip.append(chip);
   }
@@ -317,7 +346,7 @@ function flash(selector) {
   window.setTimeout(() => el.classList.remove("flash"), 1400);
 }
 
-function openDoor(door, state, host) {
+function openDoor(door, state, host, event) {
   const dialog = document.querySelector("#door-dialog");
   document.querySelector("#door-title").textContent = state === "future" ? `December ${door.day}` : door.title;
   document.querySelector("#door-body").textContent =
@@ -330,7 +359,11 @@ function openDoor(door, state, host) {
     popHost?.classList.add("door-pop");
     window.setTimeout(() => popHost?.classList.remove("door-pop"), 500);
     burst(card, ["✦", "❄", "♥"]);
+    popFrom(event, ["✦", "❄", "🎁"]);
+    blip("door");
     dialog.addEventListener("close", () => flash(doorScrollTarget(door)), { once: true });
+  } else {
+    blip("tap");
   }
   if (!dialog.open) dialog.showModal();
 }
@@ -521,6 +554,8 @@ function onTallyClick(event) {
     output.classList.add("pop");
   }
   floatBit(btn.parentElement, Number(btn.dataset.step) > 0 ? "🎁" : "❄");
+  popFrom(event, Number(btn.dataset.step) > 0 ? ["🎁", "✦"] : ["❄"]);
+  blip(Number(btn.dataset.step) > 0 ? "plus" : "minus");
   syncTally();
   paintTotal(true);
 }
@@ -531,7 +566,12 @@ function onTallyChange(event) {
   const state = loadState();
   state[input.dataset.id] = input.checked ? 1 : 0;
   saveState(state);
-  if (input.checked) floatBit(input.closest(".check") || input, "🎁");
+  if (input.checked) {
+    floatBit(input.closest(".check") || input, "🎁");
+    blip("plus");
+  } else {
+    blip("minus");
+  }
   paintTotal(true);
 }
 
@@ -548,6 +588,8 @@ function renderSubs() {
   document.querySelector("#sub-fill").style.width = `${pct}%`;
   document.querySelector("#top-sub-count").textContent = String(subs);
   document.querySelector("#top-sub-fill").style.width = `${pct}%`;
+  const walker = document.querySelector("#thermo-walker");
+  if (walker) walker.style.left = `${pct}%`;
   document.querySelector("#top-subs").classList.remove("is-loading");
   const meter = document.querySelector("#sub-meter");
   meter.setAttribute("aria-valuenow", String(Math.min(subs, 150)));
@@ -569,6 +611,9 @@ function renderSubs() {
     cheer.hidden = false;
     cheer.textContent = top === 150 ? "150 subs. The pile is full." : `${top} subs. That milestone just lit up.`;
     burst(meter, ["🎁", "✦", "❄"]);
+    const box = meter.getBoundingClientRect();
+    popAt(box.left + box.width * (pct / 100), box.top, ["🎁", "✦", "❄"]);
+    blip("cheer");
   } else if (top >= 150) {
     cheer.hidden = false;
     cheer.textContent = "150 subs. The pile is full.";
@@ -761,6 +806,8 @@ function onPortrait(event) {
     saveHabits(habits);
     whisper.textContent = "Five taps. Lex blinked. +5 on this phone only.";
     burst(event.currentTarget, ["♥", "✦", "🎁"]);
+    popFrom(event, ["♥", "✦", "🎁"]);
+    blip("cheer");
     paintTotal(true);
     portraitTaps.length = 0;
     return;
@@ -770,6 +817,7 @@ function onPortrait(event) {
   whisper.textContent = door && whisperAt % 2 === 0 ? door.title : WHISPERS[whisperAt % WHISPERS.length];
   whisperAt += 1;
   burst(event.currentTarget);
+  blip(habits.egg ? "tap" : "tap");
 }
 
 function init() {
@@ -804,6 +852,8 @@ function init() {
     paintTotal(true);
     renderMission();
     burst(event.currentTarget, ["🎁", "✦"]);
+    popFrom(event, ["🎁", "✦", "❄"]);
+    blip("cheer");
   });
   document.querySelector("#copy-share").addEventListener("click", async (event) => {
     const button = event.currentTarget;
@@ -826,7 +876,55 @@ function init() {
     localStorage.setItem(SNOW, on ? "on" : "off");
     applySnow(on);
     if (on && !document.querySelector("#snow").childElementCount) snow();
+    blip("tap");
   });
+  const soundButton = document.querySelector("#sound-toggle");
+  syncSoundButton(soundButton);
+  soundButton.addEventListener("click", () => {
+    toggleSound();
+    syncSoundButton(soundButton);
+    blip("tap");
+  });
+  document.addEventListener("pointerdown", (event) => {
+    const toggle = event.target.closest?.("#sound-toggle");
+    if (!toggle && musicEnabled()) armMusic();
+    const hit = event.target.closest?.("a, button");
+    if (!hit || toggle) return;
+    if (hit.closest(".door, .chip, .stepper, #checkin, #portrait, #snow-toggle")) return;
+    blip("tap");
+  });
+  const lines = ["Fluffing the snow…", "Herding reindeer…", "Warming the cocoa…"];
+  let lineAt = 0;
+  const lineNode = document.querySelector("#loader-line");
+  const lineTimer = window.setInterval(() => {
+    if (!lineNode || document.querySelector("#page-loader")?.hidden) {
+      window.clearInterval(lineTimer);
+      return;
+    }
+    lineAt = (lineAt + 1) % lines.length;
+    lineNode.textContent = lines[lineAt];
+  }, 1600);
+  const footer = document.querySelector("#footer");
+  const peek = document.querySelector("#peek");
+  if (footer && peek && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.some((entry) => entry.isIntersecting);
+      peek.hidden = false;
+      peek.classList.toggle("is-in", visible);
+    });
+    observer.observe(footer);
+  }
+  if (!reduce && window.matchMedia("(pointer: fine)").matches) {
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        document.documentElement.style.setProperty("--scroll", String(window.scrollY));
+        ticking = false;
+      });
+    }, { passive: true });
+  }
   document.querySelector("#find-form").addEventListener("submit", onFind);
   document.querySelector("#portrait").addEventListener("click", onPortrait);
   document.querySelector("#copy-reg").addEventListener("click", async (event) => {
