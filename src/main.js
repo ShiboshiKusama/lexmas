@@ -701,7 +701,7 @@ function renderSubs() {
   document.querySelector("#top-sub-count").textContent = String(subs);
   document.querySelector("#top-sub-fill").style.width = `${pct}%`;
   const walker = document.querySelector("#thermo-walker");
-  if (walker) walker.style.left = `clamp(12px, ${pct}%, calc(100% - 12px))`;
+  if (walker) walker.style.left = `clamp(14px, ${pct}%, calc(100% - 14px))`;
   document.querySelector("#top-subs").classList.remove("is-loading");
   const meter = document.querySelector("#sub-meter");
   meter.setAttribute("aria-valuenow", String(Math.min(subs, 150)));
