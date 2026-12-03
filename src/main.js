@@ -788,20 +788,10 @@ function renderBoard() {
   updated.textContent = standings.updated ? `Updated ${standings.updated}` : "";
   setFindEnabled(entries.length > 0);
   if (!entries.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    const mark = document.createElement("div");
-    mark.className = "empty-mark";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "🎁";
-    const title = document.createElement("p");
-    title.className = "empty-title";
-    title.textContent = "First standings Sunday, Dec 6.";
     const note = document.createElement("p");
     note.className = "empty";
-    note.textContent = "The Nice List is empty until the mods post Sunday’s standings. Names show up here after that.";
-    empty.append(mark, title, note);
-    root.append(empty);
+    note.textContent = "No names posted yet.";
+    root.append(note);
     return;
   }
   const list = document.createElement("ol");
@@ -837,7 +827,7 @@ function onFind(event) {
   }
   const entries = sortedEntries();
   if (!entries.length) {
-    out.textContent = "Nothing posted yet. First update is Sunday, December 6.";
+    out.textContent = "Nothing posted yet.";
     return;
   }
   const index = entries.findIndex((entry) => String(entry.name || "").toLowerCase() === name);

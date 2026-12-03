@@ -1044,29 +1044,11 @@ section { margin: 1.7rem 0; scroll-margin-top: calc(var(--header-h) + 10px); }
 
 .sub-cheer { font-weight: 800; color: var(--pine); margin: 0.2rem 0 0.6rem; }
 
-.empty-state { text-align: center; padding: 0.8rem 0.4rem 0.3rem; }
-
-.empty-mark {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 0.55rem;
-  border-radius: 20px;
-  display: grid;
-  place-items: center;
-  font-size: 2rem;
-  background:
-    linear-gradient(#f3d48a, #f3d48a) center / 18% 100% no-repeat,
-    linear-gradient(#f3d48a, #f3d48a) center / 100% 18% no-repeat,
-    var(--rose);
-}
-
-.empty-title {
-  margin: 0;
-  font-family: Fraunces, Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 560;
-  line-height: 1.15;
-  text-wrap: balance;
+.nice-gift {
+  width: min(100%, 440px);
+  height: auto;
+  margin: 0 auto 0.85rem;
+  border-radius: 18px;
 }
 
 .empty, .find-result, .updated { color: var(--muted); }

@@ -206,7 +206,7 @@ export const RULES = [
   "Every point is checked by a mod.",
   "Point questions go to a mod in private.",
   "No spam. No alternate accounts.",
-  "The Nice List updates every Sunday.",
+  "The Nice List updates when the mods post it.",
   "Points close December 31 at 11:59 PM EST.",
   "Grand prize winners are announced January 1, 2027.",
 ];
